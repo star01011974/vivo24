@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIVO24 - لوحة الإدارة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:white;font-family:Arial}
+header{background:#101c30;padding:20px;text-align:center;border-bottom:2px solid #16c784}
+h1{color:#16c784}
+main{max-width:750px;margin:25px auto;padding:15px}
+.card{background:#15243a;padding:20px;border-radius:12px;margin-bottom:20px}
+input,select{width:100%;padding:12px;margin:8px 0;background:#0b1220;color:white;border:1px solid #345;border-radius:7px}
+button{padding:12px 18px;background:#16c784;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin:5px}
+.delete{background:#e74c3c;color:white}
+.match{background:#0b1220;padding:15px;margin:10px 0;border-radius:8px}
+label{display:block;margin-top:10px;color:#b8c7d9}
+a{color:#16c784}
+</style>
+</head>
+<body>
+<header>
+<h1>VIVO24 ⚽</h1>
+<p>لوحة إدارة المباريات</p>
+</header>
+<main>
+<div class="card">
+<h2>إضافة مباراة جديدة</h2>
+<form id="matchForm">
+<label>الفريق الأول</label>
+<input id="home" required placeholder="مثال: Real Madrid">
+<label>الفريق الثاني</label>
+<input id="away" required placeholder="مثال: Barcelona">
+<label>البطولة</label>
+<input id="league" required placeholder="مثال: La Liga">
+<label>التاريخ</label>
+<input id="date" type="date" required>
+<label>التوقيت</label>
+<input id="time" type="time" required>
+<label>النتيجة</label>
+<input id="score" placeholder="0 - 0">
+<label>حالة المباراة</label>
+<select id="status">
+<option value="upcoming">لم تبدأ</option>
+<option value="live">مباشر</option>
+<option value="finished">انتهت</option>
+</select>
+<label>رابط المشاهدة (اختياري)</label>
+<input id="link" type="url" placeholder="https://">
+<button type="submit">حفظ المباراة</button>
+</form>
+</div>
+<div class="card">
+<h2>المباريات المسجلة</h2>
+<div id="list"></div>
+</div>
+<div class="card">
+<button onclick="exportData()">تصدير بيانات المباريات JSON</button>
+<a href="index.html">العودة للموقع</a>
+</div>
+</main>
+<script>
+let matches=JSON.parse(localStorage.getItem("vivo24_matches")||"[]");
+const form=document.getElementById("matchForm");
+function save(){
+localStorage.setItem("vivo24_matches",JSON.stringify(matches));
+render();
+}
+form.onsubmit=function(e){
+e.preventDefault();
+matches.push({
+id:Date.now(),
+home:home.value,
+away:away.value,
+league:league.value,
+date:date.value,
+time:time.value,
+score:score.value||"-",
+status:status.value,
+link:link.value
+});
+save();
+form.reset();
+alert("تم حفظ المباراة على هذا الجهاز");
+};
+function render(){
+list.innerHTML=matches.map(m=>`
+<div class="match">
+<strong>${m.home} - ${m.away}</strong>
+<p>${m.league} | ${m.date} ${m.time}</p>
+<p>النتيجة: ${m.score}</p>
+<p>الحالة: ${m.status}</p>
+<button class="delete" onclick="removeMatch(${m.id})">حذف</button>
+</div>`).join("")||"لا توجد مباريات مسجلة";
+}
+function removeMatch(id){
+if(confirm("هل تريد حذف المباراة؟")){
+matches=matches.filter(m=>m.id!==id);
+save();
+}
+}
+function exportData(){
+const blob=new Blob([JSON.stringify(matches,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="matches.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+render();
+</script>
+</body>
+</html>
