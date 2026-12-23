@@ -1,0 +1,9 @@
+
+const translations = {
+ ar:{home:"الرئيسية",matches:"مباريات اليوم",competitions:"البطولات",news:"الأخبار",standings:"النتائج والترتيب",live:"مباشر",upcoming:"قادمة",finished:"انتهت",view:"التفاصيل",all:"الكل",football:"كرة القدم",disclaimer:"هذه نسخة أولية ببيانات توضيحية. يلزم ربط مزود بيانات رياضية لعرض النتائج الحية تلقائياً.",more:"عرض الكل",demo:"بيانات تجريبية"},
+ en:{home:"Home",matches:"Matches",competitions:"Competitions",news:"News",standings:"Scores & Tables",live:"LIVE",upcoming:"Upcoming",finished:"Finished",view:"Details",all:"All",football:"Football",disclaimer:"This is an initial demo with sample data. Connect a football data provider to display live scores automatically.",more:"View all",demo:"Demo data"},
+ fr:{home:"Accueil",matches:"Matchs du jour",competitions:"Compétitions",news:"Actualités",standings:"Résultats & classements",live:"EN DIRECT",upcoming:"À venir",finished:"Terminé",view:"Détails",all:"Tous",football:"Football",disclaimer:"Version initiale avec données de démonstration. Connectez un fournisseur de données football pour afficher les scores en direct.",more:"Voir tout",demo:"Données démo"}
+};
+let currentLang=localStorage.getItem("vivo24-lang")||"ar";
+function setLang(lang){currentLang=lang;localStorage.setItem("vivo24-lang",lang);document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[lang][k])el.textContent=translations[lang][k]});document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));document.querySelectorAll("[data-ar][data-en][data-fr]").forEach(el=>el.textContent=el.dataset[lang]);}
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));setLang(currentLang);});
